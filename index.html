@@ -18,8 +18,8 @@
       <!-- Sisi Kiri: Logo & Identitas Lembaga -->
       <div class="flex flex-col md:flex-row items-center gap-4 text-center md:text-left">
         <img src="LOGO BIMBEL PANDAWA (2).png" alt="Logo Pandawa Smart Kids" 
-     onerror="this.src='logo.png'"
-     class="h-24 w-auto object-contain rounded-lg">
+             onerror="this.onerror=null; this.style.display='none';"
+             class="h-24 w-auto object-contain rounded-lg">
         
         <div class="hidden md:block w-[2px] h-20 bg-amber-500"></div>
         
@@ -58,7 +58,7 @@
     <div class="h-1 bg-amber-400"></div>
   </header>
 
-  <!-- Banner Indikator Mode Admin (Muncul hanya jika Admin Login) -->
+  <!-- Banner Indikator Mode Admin -->
   <div id="adminBanner" class="hidden bg-emerald-700 text-white text-xs py-2 px-4 text-center font-semibold">
     🛡️ MODE ADMIN AKTIF — Anda memiliki akses untuk mengedit dan menghapus riwayat absensi.
   </div>
@@ -91,7 +91,7 @@
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori Presensi *</label>
           <select id="kategori" onchange="adjustFormFields()" required
-            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-amber-50 font-medium">
+            class="w-full border border-blue-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-blue-50 font-medium text-blue-900">
             <option value="Tutor">Tutor / Tuton</option>
             <option value="Siswa">Siswa Bimbel</option>
             <option value="Pegawai">Pegawai / Admin</option>
@@ -159,7 +159,7 @@
         </div>
 
         <button type="submit" id="btnSubmit"
-          class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2.5 rounded-lg shadow transition mt-2">
+          class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg shadow transition mt-2">
           Simpan Presensi
         </button>
       </form>
@@ -285,8 +285,8 @@
   </div>
 
   <script>
-    // https://script.google.com/macros/s/AKfycbxyzYcj1lGGZTYe428rM3wNutivcRx3_fm6kcJ_oBklYFOaDbAxZc_GO-6TP0kt7bAXnw/exec
-    const https://script.google.com/macros/s/AKfycbxyzYcj1lGGZTYe428rM3wNutivcRx3_fm6kcJ_oBklYFOaDbAxZc_GO-6TP0kt7bAXnw/exec = "https://script.google.com/macros/s/AKfycbxyzYcj1lGGZTYe428rM3wNutivcRx3_fm6kcJ_oBklYFOaDbAxZc_GO-6TP0kt7bAXnw/exec";
+    // URL Web App Apps Script sudah tertanam permanen di sini
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxyzYcj1lGGZTYe428rM3wNutivcRx3_fm6kcJ_oBklYFOaDbAxZc_GO-6TP0kt7bAXnw/exec";
 
     let allRecords = [];
     let adminPinSession = sessionStorage.getItem("pandawa_admin_pin") || "";
@@ -308,7 +308,10 @@
         alert("URL Database berhasil disimpan!");
         toggleConfig();
         loadData();
-        // Ambil Data dari Google Sheets (Dengan Cache Instan & Timeout 8 Detik)
+      }
+    }
+
+    // Ambil Data dari Google Sheets (Dengan Cache Instan & Timeout 8 Detik)
     async function loadData() {
       const url = getScriptUrl();
       const info = document.getElementById("statusInfo");
@@ -318,7 +321,6 @@
         return;
       }
 
-      // 1. Tampilkan cache data terakhir seketika (0 detik tanpa menunggu)
       const cached = localStorage.getItem("pandawa_absensi_cache");
       if (cached) {
         try {
@@ -330,7 +332,6 @@
         info.innerText = "Menghubungkan ke database Google Sheets...";
       }
 
-      // 2. Fetch data terbaru dengan batas waktu maksimal 8 detik agar tidak hang
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 8000);
 
@@ -355,12 +356,10 @@
         }
       }
     }
-      }
 
     // Autentikasi Admin
     async function handleAdminAuth() {
       if (adminPinSession) {
-        // Logout Admin
         adminPinSession = "";
         sessionStorage.removeItem("pandawa_admin_pin");
         updateAdminUI();
@@ -372,11 +371,6 @@
       if (!pin) return;
 
       const url = getScriptUrl();
-      if (!url || url.includes("PASTE_URL")) {
-        alert("Atur URL Database terlebih dahulu.");
-        return;
-      }
-
       try {
         const res = await fetch(url, {
           method: "POST",
@@ -445,235 +439,3 @@
         mapelInput.required = true;
       } else {
         labelNama.innerText = "Nama Pegawai *";
-        kelasGroup.classList.add("hidden");
-        tutorPengajarGroup.classList.add("hidden");
-        kodeKelasInput.required = false;
-        mapelInput.required = false;
-      }
-    }
-
-    // Input Data Baru (Semua Pengguna)
-    document.getElementById("absensiForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const url = getScriptUrl();
-      if (!url || url.includes("PASTE_URL")) {
-        alert("Silakan masukkan URL Google Apps Script di menu Koneksi Database.");
-        toggleConfig();
-        return;
-      }
-
-      const btn = document.getElementById("btnSubmit");
-      btn.disabled = true;
-      btn.innerText = "Menyimpan...";
-
-      const kategori = document.getElementById("kategori").value;
-      const nama = document.getElementById("nama").value.trim();
-      const tutorPengajar = kategori === "Tutor" 
-        ? nama 
-        : (kategori === "Siswa" ? document.getElementById("tutor_pengajar").value.trim() : "-");
-
-      const payload = {
-        action: "create",
-        kategori: kategori,
-        nama: nama,
-        kode_kelas: kategori === "Pegawai" ? "STAFF" : document.getElementById("kode_kelas").value.trim().toUpperCase(),
-        mapel: kategori === "Pegawai" ? "Operasional" : document.getElementById("mapel").value.trim(),
-        tutor_pengajar: tutorPengajar,
-        tanggal: document.getElementById("tanggal").value,
-        jam_mulai: document.getElementById("jam_mulai").value,
-        durasi: document.getElementById("durasi").value + " menit",
-        status: document.getElementById("status").value,
-        keterangan: document.getElementById("keterangan").value.trim()
-      };
-
-      try {
-        const res = await fetch(url, {
-          method: "POST",
-          body: JSON.stringify(payload)
-        });
-        const json = await res.json();
-        if (json.status === "success") {
-          alert("Presensi berhasil dicatat!");
-          document.getElementById("nama").value = "";
-          document.getElementById("keterangan").value = "";
-          loadData();
-        } else {
-          alert("Gagal: " + json.message);
-        }
-      } catch (err) {
-        alert("Gagal mengirim data: " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.innerText = "Simpan Presensi";
-      }
-    });
-
-    async function loadData() {
-      const url = getScriptUrl();
-      const info = document.getElementById("statusInfo");
-      if (!url || url.includes("PASTE_URL")) {
-        info.innerText = "URL Apps Script belum diatur. Klik 'Koneksi Database'.";
-        return;
-      }
-
-      info.innerText = "Mengambil data terbaru...";
-      try {
-        const res = await fetch(url);
-        const json = await res.json();
-        if (json.status === "success") {
-          allRecords = json.data;
-          filterTable();
-        }
-      } catch (err) {
-        info.innerText = "Gagal memuat data. Pastikan akses Apps Script diset ke 'Anyone'.";
-      }
-    }
-
-    function filterTable() {
-      const keyword = document.getElementById("searchInput").value.toLowerCase();
-      const catFilter = document.getElementById("filterKategori").value;
-      const tbody = document.getElementById("tableBody");
-      const info = document.getElementById("statusInfo");
-
-      const filtered = allRecords.filter(row => {
-        const matchCat = catFilter === "" || row.Kategori === catFilter;
-        const combinedText = `${row.Nama} ${row.Kode_Kelas} ${row.Mapel} ${row.Tutor_Pengajar} ${row.Tanggal}`.toLowerCase();
-        const matchKey = combinedText.includes(keyword);
-        return matchCat && matchKey;
-      });
-
-      info.innerText = `Menampilkan ${filtered.length} dari ${allRecords.length} data presensi.`;
-      tbody.innerHTML = "";
-
-      filtered.forEach((row) => {
-        const tgl = row.Tanggal ? String(row.Tanggal).slice(0, 10) : "-";
-        const badgeColor = row.Kategori === "Tutor" 
-          ? "bg-amber-100 text-amber-800" 
-          : (row.Kategori === "Siswa" ? "bg-blue-100 text-blue-800" : "bg-purple-100 text-purple-800");
-
-        const adminCell = adminPinSession ? `
-          <td class="p-2.5 text-center whitespace-nowrap">
-            <button onclick='openEditModal(${JSON.stringify(row)})' class="bg-blue-100 hover:bg-blue-200 text-blue-700 px-2 py-1 rounded font-semibold mr-1">Edit</button>
-            <button onclick="deleteRow(${row._rowNumber}, '${row.Nama}')" class="bg-rose-100 hover:bg-rose-200 text-rose-700 px-2 py-1 rounded font-semibold">Hapus</button>
-          </td>
-        ` : "";
-
-        const tr = document.createElement("tr");
-        tr.className = "hover:bg-slate-50";
-        tr.innerHTML = `
-          <td class="p-2.5 whitespace-nowrap">
-            <div class="font-semibold">${tgl}</div>
-            <div class="text-slate-500">${row.Jam_Mulai || "-"} WIB</div>
-          </td>
-          <td class="p-2.5">
-            <span class="px-2 py-0.5 rounded-full font-semibold ${badgeColor}">${row.Kategori}</span>
-          </td>
-          <td class="p-2.5 font-semibold text-slate-800">${row.Nama}</td>
-          <td class="p-2.5">
-            <span class="font-mono font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">${row.Kode_Kelas}</span>
-            <div class="text-slate-600 mt-0.5">${row.Mapel}</div>
-          </td>
-          <td class="p-2.5 font-medium text-slate-700">${row.Tutor_Pengajar || "-"}</td>
-          <td class="p-2.5 whitespace-nowrap">${row.Durasi_Menit || "-"}</td>
-          <td class="p-2.5">
-            <span class="font-semibold ${row.Status === 'Hadir' ? 'text-emerald-600' : 'text-rose-600'}">${row.Status}</span>
-            ${row.Keterangan ? `<div class="text-[11px] text-slate-400">${row.Keterangan}</div>` : ""}
-          </td>
-          ${adminCell}
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    // Fungsi Edit Admin
-    function openEditModal(row) {
-      if (!adminPinSession) return;
-      document.getElementById("editRowNumber").value = row._rowNumber;
-      document.getElementById("editKategori").value = row.Kategori;
-      document.getElementById("editNama").value = row.Nama;
-      document.getElementById("editKodeKelas").value = row.Kode_Kelas;
-      document.getElementById("editMapel").value = row.Mapel;
-      document.getElementById("editTutorPengajar").value = row.Tutor_Pengajar;
-      document.getElementById("editTanggal").value = row.Tanggal ? String(row.Tanggal).slice(0, 10) : "";
-      document.getElementById("editJam").value = row.Jam_Mulai || "";
-      document.getElementById("editDurasi").value = row.Durasi_Menit || "";
-      document.getElementById("editStatus").value = row.Status || "Hadir";
-      document.getElementById("editKeterangan").value = row.Keterangan || "";
-      document.getElementById("editModal").classList.remove("hidden");
-    }
-
-    function closeEditModal() {
-      document.getElementById("editModal").classList.add("hidden");
-    }
-
-    document.getElementById("editForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById("btnSaveEdit");
-      btn.disabled = true;
-      btn.innerText = "Menyimpan...";
-
-      const payload = {
-        action: "update",
-        pin: adminPinSession,
-        rowNumber: document.getElementById("editRowNumber").value,
-        kategori: document.getElementById("editKategori").value,
-        nama: document.getElementById("editNama").value.trim(),
-        kode_kelas: document.getElementById("editKodeKelas").value.trim().toUpperCase(),
-        mapel: document.getElementById("editMapel").value.trim(),
-        tutor_pengajar: document.getElementById("editTutorPengajar").value.trim(),
-        tanggal: document.getElementById("editTanggal").value,
-        jam_mulai: document.getElementById("editJam").value,
-        durasi: document.getElementById("editDurasi").value,
-        status: document.getElementById("editStatus").value,
-        keterangan: document.getElementById("editKeterangan").value.trim()
-      };
-
-      try {
-        const res = await fetch(getScriptUrl(), {
-          method: "POST",
-          body: JSON.stringify(payload)
-        });
-        const json = await res.json();
-        if (json.status === "success") {
-          alert(json.message);
-          closeEditModal();
-          loadData();
-        } else {
-          alert(json.message);
-        }
-      } catch (err) {
-        alert("Error: " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.innerText = "Simpan Perubahan";
-      }
-    });
-
-    // Fungsi Hapus Admin
-    async function deleteRow(rowNumber, nama) {
-      if (!adminPinSession) return;
-      if (!confirm(`Yakin ingin menghapus data presensi atas nama "${nama}"?`)) return;
-
-      try {
-        const res = await fetch(getScriptUrl(), {
-          method: "POST",
-          body: JSON.stringify({
-            action: "delete",
-            pin: adminPinSession,
-            rowNumber: rowNumber
-          })
-        });
-        const json = await res.json();
-        if (json.status === "success") {
-          alert(json.message);
-          loadData();
-        } else {
-          alert(json.message);
-        }
-      } catch (err) {
-        alert("Error: " + err.message);
-      }
-    }
-  </script>
-</body>
-</html>
