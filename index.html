@@ -308,8 +308,54 @@
         alert("URL Database berhasil disimpan!");
         toggleConfig();
         loadData();
+        // Ambil Data dari Google Sheets (Dengan Cache Instan & Timeout 8 Detik)
+    async function loadData() {
+      const url = getScriptUrl();
+      const info = document.getElementById("statusInfo");
+
+      if (!url || !url.startsWith("https://script.google.com/")) {
+        info.innerHTML = `<span class="text-rose-600 font-semibold">⚠️ URL Database belum valid. Klik tombol '⚙️ Koneksi Database' di pojok kanan atas.</span>`;
+        return;
+      }
+
+      // 1. Tampilkan cache data terakhir seketika (0 detik tanpa menunggu)
+      const cached = localStorage.getItem("pandawa_absensi_cache");
+      if (cached) {
+        try {
+          allRecords = JSON.parse(cached);
+          filterTable();
+          info.innerText = "Menyinkronkan data terbaru dari server...";
+        } catch (e) {}
+      } else {
+        info.innerText = "Menghubungkan ke database Google Sheets...";
+      }
+
+      // 2. Fetch data terbaru dengan batas waktu maksimal 8 detik agar tidak hang
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 8000);
+
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timeoutId);
+        const json = await res.json();
+
+        if (json.status === "success") {
+          allRecords = json.data;
+          localStorage.setItem("pandawa_absensi_cache", JSON.stringify(allRecords));
+          filterTable();
+        } else {
+          info.innerHTML = `<span class="text-rose-600 font-semibold">Error dari server: ${json.message}</span>`;
+        }
+      } catch (err) {
+        clearTimeout(timeoutId);
+        if (err.name === "AbortError") {
+          info.innerHTML = `<span class="text-amber-700 font-semibold">⏱️ Koneksi server lambat (>8 detik). Klik 'Segarkan Data' untuk mencoba lagi.</span>`;
+        } else {
+          info.innerHTML = `<span class="text-rose-600 font-semibold">❌ Gagal terhubung ke Google Sheets. Pastikan URL berakhiran '/exec' dan akses Apps Script diset ke 'Anyone'.</span>`;
+        }
       }
     }
+      }
 
     // Autentikasi Admin
     async function handleAdminAuth() {
