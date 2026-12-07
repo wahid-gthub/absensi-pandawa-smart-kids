@@ -285,13 +285,14 @@
   </div>
 
   <script>
+    // TEMPEL URL WEB APP APPS SCRIPT ANDA DI SINI
     const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxFgMEApkhDBp2fwwsiNUmW2OvYbZuhjs4mGmf93GBYAKq_TUjSTolCXz-NOSGo4zIyGA/exec";
 
     let allRecords = [];
     let adminPinSession = sessionStorage.getItem("pandawa_admin_pin") || "";
 
     function getScriptUrl() {
-      return DEFAULT_SCRIPT_URL;
+      return localStorage.getItem("pandawa_absensi_url") || DEFAULT_SCRIPT_URL;
     }
 
     function toggleConfig() {
@@ -310,7 +311,8 @@
       }
     }
 
-    async function loadData() {
+    // Metode JSONP Anti-CORS untuk membaca data dari Google Sheets dengan stabil
+    function loadData() {
       const url = getScriptUrl();
       const info = document.getElementById("statusInfo");
 
@@ -319,40 +321,57 @@
         return;
       }
 
-      const cached = localStorage.getItem("pandawa_absensi_cache");
-      if (cached) {
-        try {
-          allRecords = JSON.parse(cached);
-          filterTable();
-          info.innerText = "Menyinkronkan data terbaru dari server...";
-        } catch (e) {}
-      } else {
-        info.innerText = "Menghubungkan ke database Google Sheets...";
-      }
+      info.innerText = "Menghubungkan ke database Google Sheets...";
 
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 8000);
+      const oldScript = document.getElementById("jsonpScript");
+      if (oldScript) oldScript.remove();
 
-      try {
-        const res = await fetch(url, { signal: controller.signal });
-        clearTimeout(timeoutId);
-        const json = await res.json();
+      const callbackName = "pandawaCallback_" + Date.now();
+      let isDone = false;
 
-        if (json.status === "success") {
-          allRecords = json.data;
-          localStorage.setItem("pandawa_absensi_cache", JSON.stringify(allRecords));
+      const timer = setTimeout(() => {
+        if (!isDone) {
+          isDone = true;
+          delete window[callbackName];
+          info.innerHTML = `<span class="text-rose-600 font-semibold">❌ Waktu koneksi habis. Pastikan di Apps Script bagian 'Yang memiliki akses' diset ke 'Siapa saja (Anyone)' dan URL berakhiran '/exec'.</span>`;
+        }
+      }, 10000);
+
+      window[callbackName] = function(json) {
+        if (isDone) return;
+        isDone = true;
+        clearTimeout(timer);
+        delete window[callbackName];
+
+        if (json && json.status === "success") {
+          allRecords = json.data || [];
           filterTable();
         } else {
-          info.innerHTML = `<span class="text-rose-600 font-semibold">Error dari server: ${json.message}</span>`;
+          info.innerHTML = `<span class="text-rose-600 font-semibold">Error Server: ${(json && json.message) || "Respon tidak valid"}</span>`;
         }
-      } catch (err) {
-        clearTimeout(timeoutId);
-        if (err.name === "AbortError") {
-          info.innerHTML = `<span class="text-amber-700 font-semibold">⏱️ Koneksi server lambat (>8 detik). Klik 'Segarkan Data' untuk mencoba lagi.</span>`;
-        } else {
-          info.innerHTML = `<span class="text-rose-600 font-semibold">❌ Gagal terhubung ke Google Sheets. Pastikan URL berakhiran '/exec' dan akses Apps Script diset ke 'Anyone'.</span>`;
-        }
-      }
+      };
+
+      const script = document.createElement("script");
+      script.id = "jsonpScript";
+      script.src = url + (url.includes("?") ? "&" : "?") + "callback=" + callbackName + "&t=" + Date.now();
+      script.onerror = function() {
+        if (isDone) return;
+        isDone = true;
+        clearTimeout(timer);
+        delete window[callbackName];
+        info.innerHTML = `<span class="text-rose-600 font-semibold">❌ Gagal memuat skrip database. Periksa kembali URL Web App Anda.</span>`;
+      };
+      document.body.appendChild(script);
+    }
+
+    // Helper kirim POST dengan text/plain agar bebas CORS preflight
+    async function postToScript(payload) {
+      const res = await fetch(getScriptUrl(), {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
     }
 
     async function handleAdminAuth() {
@@ -364,16 +383,11 @@
         return;
       }
 
-      const pin = prompt("Masukkan PIN Admin Pandawa Smart Kids:");
+      const pin = prompt("Masukkan PIN Admin Pandawa Smart Kids (Default: 123456):");
       if (!pin) return;
 
-      const url = getScriptUrl();
       try {
-        const res = await fetch(url, {
-          method: "POST",
-          body: JSON.stringify({ action: "verify_admin", pin: pin })
-        });
-        const json = await res.json();
+        const json = await postToScript({ action: "verify_admin", pin: pin });
         if (json.status === "success") {
           adminPinSession = pin;
           sessionStorage.setItem("pandawa_admin_pin", pin);
@@ -383,7 +397,7 @@
           alert(json.message || "PIN Admin Salah!");
         }
       } catch (err) {
-        alert("Gagal memverifikasi PIN: " + err.message);
+        alert("Gagal memverifikasi PIN. Pastikan koneksi database sudah terhubung.");
       }
     }
 
@@ -406,6 +420,8 @@
     }
 
     window.onload = () => {
+      // Hapus cache URL lama jika masih tersisa di browser
+      localStorage.removeItem("pandawa_absensi_url");
       const now = new Date();
       document.getElementById("tanggal").value = now.toISOString().split("T")[0];
       document.getElementById("jam_mulai").value = now.toTimeString().slice(0, 5);
@@ -445,7 +461,6 @@
 
     document.getElementById("absensiForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const url = getScriptUrl();
       const btn = document.getElementById("btnSubmit");
       btn.disabled = true;
       btn.innerText = "Menyimpan...";
@@ -471,13 +486,9 @@
       };
 
       try {
-        const res = await fetch(url, {
-          method: "POST",
-          body: JSON.stringify(payload)
-        });
-        const json = await res.json();
+        const json = await postToScript(payload);
         if (json.status === "success") {
-          alert("Presensi berhasil dicatat!");
+          alert(json.message);
           document.getElementById("nama").value = "";
           document.getElementById("keterangan").value = "";
           loadData();
@@ -485,7 +496,7 @@
           alert("Gagal: " + json.message);
         }
       } catch (err) {
-        alert("Gagal mengirim data: " + err.message);
+        alert("Gagal mengirim data. Pastikan izin Apps Script diset ke 'Anyone'.");
       } finally {
         btn.disabled = false;
         btn.innerText = "Simpan Presensi";
@@ -505,7 +516,7 @@
         return matchCat && matchKey;
       });
 
-      info.innerText = `Menampilkan ${filtered.length} dari ${allRecords.length} data presensi.`;
+      info.innerHTML = `<span class="text-emerald-700 font-semibold">✅ Terhubung — Menampilkan ${filtered.length} dari ${allRecords.length} data presensi.</span>`;
       tbody.innerHTML = "";
 
       filtered.forEach((row) => {
@@ -591,11 +602,7 @@
       };
 
       try {
-        const res = await fetch(getScriptUrl(), {
-          method: "POST",
-          body: JSON.stringify(payload)
-        });
-        const json = await res.json();
+        const json = await postToScript(payload);
         if (json.status === "success") {
           alert(json.message);
           closeEditModal();
@@ -616,15 +623,11 @@
       if (!confirm(`Yakin ingin menghapus data presensi atas nama "${nama}"?`)) return;
 
       try {
-        const res = await fetch(getScriptUrl(), {
-          method: "POST",
-          body: JSON.stringify({
-            action: "delete",
-            pin: adminPinSession,
-            rowNumber: rowNumber
-          })
+        const json = await postToScript({
+          action: "delete",
+          pin: adminPinSession,
+          rowNumber: rowNumber
         });
-        const json = await res.json();
         if (json.status === "success") {
           alert(json.message);
           loadData();
