@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Absensi - Pandawa Smart Kids</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800">
+
+  <!-- Navbar -->
+  <header class="bg-amber-600 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-3">
+      <div>
+        <h1 class="text-xl font-bold tracking-wide">PANDAWA SMART KIDS</h1>
+        <p class="text-xs text-amber-100">Sistem Presensi Tutor, Siswa & Pegawai</p>
+      </div>
+      <button onclick="toggleConfig()" class="bg-amber-700 hover:bg-amber-800 text-xs px-3 py-2 rounded-lg border border-amber-400 transition">
+        ⚙️ Koneksi Database
+      </button>
+    </div>
+  </header>
+
+  <!-- Panel Konfigurasi URL (Opsional jika ganti Spreadsheet) -->
+  <div id="configPanel" class="hidden bg-slate-800 text-white px-4 py-4">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row gap-3 items-center">
+      <label class="text-xs font-semibold whitespace-nowrap">URL Google Apps Script:</label>
+      <input type="text" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/..." 
+        class="w-full px-3 py-1.5 rounded text-slate-900 text-sm">
+      <button onclick="saveScriptUrl()" class="bg-emerald-500 hover:bg-emerald-600 px-4 py-1.5 rounded text-sm font-semibold whitespace-nowrap">
+        Simpan URL
+      </button>
+    </div>
+  </div>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    
+    <!-- Kolom Kiri: Form Input Absensi -->
+    <section class="lg:col-span-5 bg-white p-6 rounded-xl shadow-sm border border-slate-200 h-fit">
+      <h2 class="text-lg font-bold text-slate-800 mb-4 border-b pb-2">Form Input Presensi</h2>
+      
+      <form id="absensiForm" class="space-y-3.5">
+        <!-- Kategori -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori Presensi *</label>
+          <select id="kategori" onchange="adjustFormFields()" required
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 outline-none bg-amber-50 font-medium">
+            <option value="Tutor">Tutor / Tuton</option>
+            <option value="Siswa">Siswa Bimbel</option>
+            <option value="Pegawai">Pegawai / Admin</option>
+          </select>
+        </div>
+
+        <!-- Nama -->
+        <div>
+          <label id="labelNama" class="block text-xs font-semibold text-slate-600 mb-1">Nama Tutor *</label>
+          <input type="text" id="nama" required placeholder="Masukkan nama lengkap"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 outline-none">
+        </div>
+
+        <!-- Kode Kelas & Mapel (Dinamis untuk Tutor & Siswa) -->
+        <div id="kelasGroup" class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Kode Kelas *</label>
+            <input type="text" id="kode_kelas" placeholder="Cth: KLS-SD01"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm uppercase focus:ring-2 focus:ring-amber-500 outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Mata Pelajaran *</label>
+            <input type="text" id="mapel" placeholder="Cth: Matematika"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 outline-none">
+          </div>
+        </div>
+
+        <!-- Tutor Pengajar (Muncul saat kategori Siswa dipilih untuk cross-check) -->
+        <div id="tutorPengajarGroup" class="hidden">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Tutor yang Mengajar Saat Itu *</label>
+          <input type="text" id="tutor_pengajar" placeholder="Nama tutor pengampu kelas"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 outline-none">
+        </div>
+
+        <!-- Tanggal, Jam, Durasi -->
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal *</label>
+            <input type="date" id="tanggal" required
+              class="w-full border border-slate-300 rounded-lg px-2 py-2 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Jam Mulai *</label>
+            <input type="time" id="jam_mulai" required
+              class="w-full border border-slate-300 rounded-lg px-2 py-2 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Durasi (Menit)</label>
+            <input type="number" id="durasi" value="90" placeholder="90"
+              class="w-full border border-slate-300 rounded-lg px-2 py-2 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+          </div>
+        </div>
+
+        <!-- Status & Keterangan -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Status Kehadiran</label>
+            <select id="status" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none">
+              <option value="Hadir">Hadir</option>
+              <option value="Izin">Izin</option>
+              <option value="Sakit">Sakit</option>
+              <option value="Terlambat">Terlambat</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan / Materi</label>
+            <input type="text" id="keterangan" placeholder="Opsional"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none">
+          </div>
+        </div>
+
+        <button type="submit" id="btnSubmit"
+          class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2.5 rounded-lg shadow transition mt-2">
+          Simpan Presensi
+        </button>
+      </form>
+    </section>
+
+    <!-- Kolom Kanan: Pencarian & Tabel Rekap -->
+    <section class="lg:col-span-7 bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+      <div class="flex flex-wrap justify-between items-center gap-2 mb-4 border-b pb-3">
+        <h2 class="text-lg font-bold text-slate-800">Riwayat & Cek Kode Kelas</h2>
+        <button onclick="loadData()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-medium text-slate-700">
+          🔄 Segarkan Data
+        </button>
+      </div>
+
+      <!-- Bar Pencarian & Filter -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
+        <input type="text" id="searchInput" onkeyup="filterTable()" 
+          placeholder="Cari nama, kode kelas, mapel, tutor..."
+          class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 outline-none">
+        
+        <select id="filterKategori" onchange="filterTable()" 
+          class="border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none bg-slate-50">
+          <option value="">Semua Kategori</option>
+          <option value="Tutor">Tutor / Tuton</option>
+          <option value="Siswa">Siswa</option>
+          <option value="Pegawai">Pegawai</option>
+        </select>
+      </div>
+
+      <!-- Info Ringkas -->
+      <div id="statusInfo" class="text-xs text-slate-500 mb-2">Memuat data dari Google Sheets...</div>
+
+      <!-- Tabel Responsif -->
+      <div class="overflow-x-auto max-h-[500px] border rounded-lg">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="bg-slate-800 text-white sticky top-0">
+            <tr>
+              <th class="p-2.5">Tanggal & Jam</th>
+              <th class="p-2.5">Kategori</th>
+              <th class="p-2.5">Nama</th>
+              <th class="p-2.5">Kode Kelas & Mapel</th>
+              <th class="p-2.5">Tutor Pengajar</th>
+              <th class="p-2.5">Durasi</th>
+              <th class="p-2.5">Status</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="divide-y divide-slate-200">
+            <!-- Data dari Spreadsheet akan muncul di sini -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // TEMPEL URL WEB APP APPS SCRIPT ANDA DI SINI SEKALI SAJA
+    // Saat file ini dipindah ke GitHub baru, kode tidak perlu diubah lagi
+    const DEFAULT_SCRIPT_URL = "PASTE_URL_APPS_SCRIPT_ANDA_DI_SINI";
+
+    let allRecords = [];
+
+    function getScriptUrl() {
+      return localStorage.getItem("pandawa_absensi_url") || DEFAULT_SCRIPT_URL;
+    }
+
+    function toggleConfig() {
+      const panel = document.getElementById("configPanel");
+      panel.classList.toggle("hidden");
+      document.getElementById("scriptUrlInput").value = getScriptUrl();
+    }
+
+    function saveScriptUrl() {
+      const val = document.getElementById("scriptUrlInput").value.trim();
+      if (val) {
+        localStorage.setItem("pandawa_absensi_url", val);
+        alert("URL Database berhasil disimpan!");
+        toggleConfig();
+        loadData();
+      }
+    }
+
+    // Set tanggal & jam otomatis saat halaman dibuka
+    window.onload = () => {
+      const now = new Date();
+      document.getElementById("tanggal").value = now.toISOString().split("T")[0];
+      document.getElementById("jam_mulai").value = now.toTimeString().slice(0, 5);
+      adjustFormFields();
+      loadData();
+    };
+
+    // Menyesuaikan kolom berdasarkan Tutor, Siswa, atau Pegawai
+    function adjustFormFields() {
+      const kategori = document.getElementById("kategori").value;
+      const labelNama = document.getElementById("labelNama");
+      const kelasGroup = document.getElementById("kelasGroup");
+      const tutorPengajarGroup = document.getElementById("tutorPengajarGroup");
+      const kodeKelasInput = document.getElementById("kode_kelas");
+      const mapelInput = document.getElementById("mapel");
+
+      if (kategori === "Tutor") {
+        labelNama.innerText = "Nama Tutor / Tuton *";
+        kelasGroup.classList.remove("hidden");
+        tutorPengajarGroup.classList.add("hidden");
+        kodeKelasInput.required = true;
+        mapelInput.required = true;
+      } else if (kategori === "Siswa") {
+        labelNama.innerText = "Nama Siswa *";
+        kelasGroup.classList.remove("hidden");
+        tutorPengajarGroup.classList.remove("hidden");
+        kodeKelasInput.required = true;
+        mapelInput.required = true;
+      } else {
+        labelNama.innerText = "Nama Pegawai *";
+        kelasGroup.classList.add("hidden");
+        tutorPengajarGroup.classList.add("hidden");
+        kodeKelasInput.required = false;
+        mapelInput.required = false;
+      }
+    }
+
+    // Kirim Data ke Google Sheets
+    document.getElementById("absensiForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const url = getScriptUrl();
+      if (!url || url.includes("PASTE_URL")) {
+        alert("Silakan masukkan URL Google Apps Script terlebih dahulu di menu Koneksi Database.");
+        toggleConfig();
+        return;
+      }
+
+      const btn = document.getElementById("btnSubmit");
+      btn.disabled = true;
+      btn.innerText = "Menyimpan...";
+
+      const kategori = document.getElementById("kategori").value;
+      const nama = document.getElementById("nama").value.trim();
+      
+      // Jika kategori Tutor, kolom Tutor_Pengajar otomatis diisi nama tutor itu sendiri
+      const tutorPengajar = kategori === "Tutor" 
+        ? nama 
+        : (kategori === "Siswa" ? document.getElementById("tutor_pengajar").value.trim() : "-");
+
+      const payload = {
+        kategori: kategori,
+        nama: nama,
+        kode_kelas: kategori === "Pegawai" ? "STAFF" : document.getElementById("kode_kelas").value.trim().toUpperCase(),
+        mapel: kategori === "Pegawai" ? "Operasional" : document.getElementById("mapel").value.trim(),
+        tutor_pengajar: tutorPengajar,
+        tanggal: document.getElementById("tanggal").value,
+        jam_mulai: document.getElementById("jam_mulai").value,
+        durasi: document.getElementById("durasi").value + " menit",
+        status: document.getElementById("status").value,
+        keterangan: document.getElementById("keterangan").value.trim()
+      };
+
+      try {
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        alert("Presensi berhasil dicatat!");
+        document.getElementById("nama").value = "";
+        document.getElementById("keterangan").value = "";
+        setTimeout(loadData, 1000);
+      } catch (err) {
+        alert("Gagal mengirim data: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Simpan Presensi";
+      }
+    });
+
+    // Ambil Data dari Google Sheets
+    async function loadData() {
+      const url = getScriptUrl();
+      const info = document.getElementById("statusInfo");
+      if (!url || url.includes("PASTE_URL")) {
+        info.innerText = "URL Apps Script belum diatur. Klik 'Koneksi Database' di pojok kanan atas.";
+        return;
+      }
+
+      info.innerText = "Mengambil data terbaru...";
+      try {
+        const res = await fetch(url);
+        const json = await res.json();
+        if (json.status === "success") {
+          allRecords = json.data;
+          filterTable();
+        }
+      } catch (err) {
+        info.innerText = "Gagal memuat data. Pastikan akses Apps Script diset ke 'Anyone'.";
+      }
+    }
+
+    // Filter & Pencarian Real-time
+    function filterTable() {
+      const keyword = document.getElementById("searchInput").value.toLowerCase();
+      const catFilter = document.getElementById("filterKategori").value;
+      const tbody = document.getElementById("tableBody");
+      const info = document.getElementById("statusInfo");
+
+      const filtered = allRecords.filter(row => {
+        const matchCat = catFilter === "" || row.Kategori === catFilter;
+        const combinedText = `${row.Nama} ${row.Kode_Kelas} ${row.Mapel} ${row.Tutor_Pengajar} ${row.Tanggal}`.toLowerCase();
+        const matchKey = combinedText.includes(keyword);
+        return matchCat && matchKey;
+      });
+
+      info.innerText = `Menampilkan ${filtered.length} dari ${allRecords.length} data presensi.`;
+      tbody.innerHTML = "";
+
+      filtered.forEach(row => {
+        const tgl = row.Tanggal ? String(row.Tanggal).slice(0, 10) : "-";
+        const badgeColor = row.Kategori === "Tutor" 
+          ? "bg-amber-100 text-amber-800" 
+          : (row.Kategori === "Siswa" ? "bg-blue-100 text-blue-800" : "bg-purple-100 text-purple-800");
+
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50";
+        tr.innerHTML = `
+          <td class="p-2.5 whitespace-nowrap">
+            <div class="font-semibold">${tgl}</div>
+            <div class="text-slate-500">${row.Jam_Mulai || "-"} WIB</div>
+          </td>
+          <td class="p-2.5">
+            <span class="px-2 py-0.5 rounded-full font-semibold ${badgeColor}">${row.Kategori}</span>
+          </td>
+          <td class="p-2.5 font-semibold text-slate-800">${row.Nama}</td>
+          <td class="p-2.5">
+            <span class="font-mono font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">${row.Kode_Kelas}</span>
+            <div class="text-slate-600 mt-0.5">${row.Mapel}</div>
+          </td>
+          <td class="p-2.5 font-medium text-slate-700">${row.Tutor_Pengajar || "-"}</td>
+          <td class="p-2.5 whitespace-nowrap">${row.Durasi_Menit || "-"}</td>
+          <td class="p-2.5">
+            <span class="font-semibold ${row.Status === 'Hadir' ? 'text-emerald-600' : 'text-rose-600'}">${row.Status}</span>
+            ${row.Keterangan ? `<div class="text-[11px] text-slate-400">${row.Keterangan}</div>` : ""}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+  </script>
+</body>
+</html>
