@@ -11,45 +11,59 @@
 </head>
 <body class="bg-slate-100 min-h-screen text-slate-800">
 
-  <!-- Navbar Baru dengan Logo dan Header Resmi -->
-  <header class="bg-white border-b-4 border-amber-500 shadow-sm">
+  <!-- Header Resmi Kop Surat Pandawa Smart Kids -->
+  <header class="bg-white shadow-sm">
     <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
       
-      <!-- Sisi Kiri: Logo & Informasi Lembaga -->
+      <!-- Sisi Kiri: Logo & Identitas Lembaga -->
       <div class="flex flex-col md:flex-row items-center gap-4 text-center md:text-left">
-        <!-- Logo -->
-        <img src="LOGO BIMBEL PANDAWA (2).png" alt="LOGO BIMBEL PANDAWA" class="h-20 w-auto object-contain">
+        <img src="LOGO BIMBEL PANDAWA (2).jpg" alt="Logo Pandawa Smart Kids" 
+             onerror="this.src='logo.png'"
+             class="h-24 w-auto object-contain rounded-lg">
         
-        <!-- Pembatas Vertikal (Hanya muncul di layar besar) -->
-        <div class="hidden md:block w-[2px] h-16 bg-blue-500"></div>
+        <div class="hidden md:block w-[2px] h-20 bg-amber-500"></div>
         
-        <!-- Detail Info -->
         <div>
-          <span class="text-[10px] font-bold tracking-wider text-slate-500 block uppercase">PIMPINAN PUSAT / LEMBAGA BIMBINGAN BELAJAR</span>
-          <h1 class="text-2xl md:text-3xl font-extrabold text-blue-600 tracking-wide leading-none my-1">PANDAWA SMART KIDS</h1>
-          <p class="text-xs font-semibold text-slate-700">Bimbingan Belajar Unggulan - Pintar Itu Keren, Rajin Itu Gaya!</p>
-          <p class="text-[10px] text-slate-500 mt-1">
-            Jln. Mangga, Kujosari, Purwomartani, Kalasan, Sleman, DIY • Telp/WA: 0888-0777-6026 <br>
-            Email: pandawasmartkids@gmail.com
+          <span class="text-[11px] font-bold tracking-wider text-slate-700 block uppercase">
+            PIMPINAN PUSAT / LEMBAGA BIMBINGAN BELAJAR
+          </span>
+          <h1 class="text-2xl md:text-4xl font-extrabold text-blue-600 tracking-wide leading-tight">
+            PANDAWA SMART KIDS
+          </h1>
+          <p class="text-xs md:text-sm font-semibold text-slate-800">
+            Bimbingan Belajar Unggulan - Pintar Itu Keren, Rajin Itu Gaya!
+          </p>
+          <p class="text-[11px] text-slate-600 mt-1">
+            Jln. Mangga, Kujosari, Purwomartani, Kalasan, Sleman, DIY • Telp/WA : 0888-0777-6026<br>
+            Email : pandawasmartkids@gmail.com
           </p>
         </div>
       </div>
 
-      <!-- Sisi Kanan: Tombol Pengaturan -->
-      <div class="flex flex-col items-end gap-2">
-        <button onclick="toggleConfig()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs px-3.5 py-2 rounded-lg shadow-sm transition flex items-center gap-1">
+      <!-- Sisi Kanan: Kontrol Admin & Database -->
+      <div class="flex flex-row md:flex-col items-end gap-2">
+        <button id="btnAdminToggle" onclick="handleAdminAuth()" 
+          class="bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs px-3.5 py-2 rounded-lg shadow-sm transition flex items-center gap-1.5">
+          🔐 Login Admin
+        </button>
+        <button onclick="toggleConfig()" 
+          class="bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs px-3.5 py-2 rounded-lg shadow-sm transition flex items-center gap-1.5">
           ⚙️ Koneksi Database
         </button>
       </div>
-
     </div>
-    
-    <!-- Garis Variasi Bawah (Biru & Oranye) -->
-    <div class="h-1.5 bg-blue-600"></div>
-    <div class="h-1 bg-amber-500"></div>
+
+    <!-- Garis Strip Biru & Kuning Khas Kop Surat -->
+    <div class="h-2 bg-blue-600"></div>
+    <div class="h-1 bg-amber-400"></div>
   </header>
 
-  <!-- Panel Konfigurasi URL (Opsional jika ganti Spreadsheet) -->
+  <!-- Banner Indikator Mode Admin (Muncul hanya jika Admin Login) -->
+  <div id="adminBanner" class="hidden bg-emerald-700 text-white text-xs py-2 px-4 text-center font-semibold">
+    🛡️ MODE ADMIN AKTIF — Anda memiliki akses untuk mengedit dan menghapus riwayat absensi.
+  </div>
+
+  <!-- Panel Konfigurasi URL -->
   <div id="configPanel" class="hidden bg-slate-800 text-white px-4 py-4">
     <div class="max-w-6xl mx-auto flex flex-col sm:flex-row gap-3 items-center">
       <label class="text-xs font-semibold whitespace-nowrap">URL Google Apps Script:</label>
@@ -61,72 +75,72 @@
     </div>
   </div>
 
+  <!-- Judul Halaman -->
+  <div class="max-w-6xl mx-auto px-4 pt-6 text-center">
+    <h2 class="text-xl md:text-2xl font-extrabold text-blue-700 tracking-wide">SISTEM ABSENSI & PRESENSI</h2>
+    <p class="text-xs md:text-sm font-semibold text-amber-600">Tutor / Tuton, Siswa, dan Pegawai</p>
+  </div>
+
   <main class="max-w-6xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
     
     <!-- Kolom Kiri: Form Input Absensi -->
     <section class="lg:col-span-5 bg-white p-6 rounded-xl shadow-sm border border-slate-200 h-fit">
-      <h2 class="text-lg font-bold text-slate-800 mb-4 border-b pb-2">Form Input Presensi</h2>
+      <h3 class="text-base font-bold text-slate-800 mb-4 border-b pb-2">Form Input Presensi</h3>
       
       <form id="absensiForm" class="space-y-3.5">
-        <!-- Kategori -->
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori Presensi *</label>
           <select id="kategori" onchange="adjustFormFields()" required
-            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 outline-none bg-amber-50 font-medium">
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-amber-50 font-medium">
             <option value="Tutor">Tutor / Tuton</option>
             <option value="Siswa">Siswa Bimbel</option>
             <option value="Pegawai">Pegawai / Admin</option>
           </select>
         </div>
 
-        <!-- Nama -->
         <div>
-          <label id="labelNama" class="block text-xs font-semibold text-slate-600 mb-1">Nama Tutor *</label>
+          <label id="labelNama" class="block text-xs font-semibold text-slate-600 mb-1">Nama Tutor / Tuton *</label>
           <input type="text" id="nama" required placeholder="Masukkan nama lengkap"
-            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 outline-none">
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
         </div>
 
-        <!-- Kode Kelas & Mapel (Dinamis untuk Tutor & Siswa) -->
         <div id="kelasGroup" class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Kode Kelas *</label>
             <input type="text" id="kode_kelas" placeholder="Cth: KLS-SD01"
-              class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm uppercase focus:ring-2 focus:ring-amber-500 outline-none">
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm uppercase focus:ring-2 focus:ring-blue-500 outline-none">
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Mata Pelajaran *</label>
             <input type="text" id="mapel" placeholder="Cth: Matematika"
-              class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 outline-none">
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
           </div>
         </div>
 
-        <!-- Tutor Pengajar (Muncul saat kategori Siswa dipilih untuk cross-check) -->
         <div id="tutorPengajarGroup" class="hidden">
           <label class="block text-xs font-semibold text-slate-600 mb-1">Tutor yang Mengajar Saat Itu *</label>
           <input type="text" id="tutor_pengajar" placeholder="Nama tutor pengampu kelas"
-            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 outline-none">
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
         </div>
 
-        <!-- Tanggal, Jam, Durasi -->
         <div class="grid grid-cols-3 gap-2">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal *</label>
             <input type="date" id="tanggal" required
-              class="w-full border border-slate-300 rounded-lg px-2 py-2 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+              class="w-full border border-slate-300 rounded-lg px-2 py-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none">
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Jam Mulai *</label>
             <input type="time" id="jam_mulai" required
-              class="w-full border border-slate-300 rounded-lg px-2 py-2 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+              class="w-full border border-slate-300 rounded-lg px-2 py-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none">
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Durasi (Menit)</label>
             <input type="number" id="durasi" value="90" placeholder="90"
-              class="w-full border border-slate-300 rounded-lg px-2 py-2 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+              class="w-full border border-slate-300 rounded-lg px-2 py-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none">
           </div>
         </div>
 
-        <!-- Status & Keterangan -->
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Status Kehadiran</label>
@@ -154,17 +168,16 @@
     <!-- Kolom Kanan: Pencarian & Tabel Rekap -->
     <section class="lg:col-span-7 bg-white p-6 rounded-xl shadow-sm border border-slate-200">
       <div class="flex flex-wrap justify-between items-center gap-2 mb-4 border-b pb-3">
-        <h2 class="text-lg font-bold text-slate-800">Riwayat & Cek Kode Kelas</h2>
+        <h3 class="text-base font-bold text-slate-800">Riwayat & Cek Kode Kelas</h3>
         <button onclick="loadData()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-medium text-slate-700">
           🔄 Segarkan Data
         </button>
       </div>
 
-      <!-- Bar Pencarian & Filter -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
         <input type="text" id="searchInput" onkeyup="filterTable()" 
           placeholder="Cari nama, kode kelas, mapel, tutor..."
-          class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 outline-none">
+          class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
         
         <select id="filterKategori" onchange="filterTable()" 
           class="border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none bg-slate-50">
@@ -175,11 +188,9 @@
         </select>
       </div>
 
-      <!-- Info Ringkas -->
       <div id="statusInfo" class="text-xs text-slate-500 mb-2">Memuat data dari Google Sheets...</div>
 
-      <!-- Tabel Responsif -->
-      <div class="overflow-x-auto max-h-[500px] border rounded-lg">
+      <div class="overflow-x-auto max-h-[520px] border rounded-lg">
         <table class="w-full text-left border-collapse text-xs">
           <thead class="bg-slate-800 text-white sticky top-0">
             <tr>
@@ -190,23 +201,95 @@
               <th class="p-2.5">Tutor Pengajar</th>
               <th class="p-2.5">Durasi</th>
               <th class="p-2.5">Status</th>
+              <th id="thAdminAction" class="p-2.5 hidden text-center">Aksi Admin</th>
             </tr>
           </thead>
-          <tbody id="tableBody" class="divide-y divide-slate-200">
-            <!-- Data dari Spreadsheet akan muncul di sini -->
-          </tbody>
+          <tbody id="tableBody" class="divide-y divide-slate-200"></tbody>
         </table>
       </div>
     </section>
-
   </main>
+
+  <!-- Modal Edit Khusus Admin -->
+  <div id="editModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-md w-full p-6 shadow-xl">
+      <div class="flex justify-between items-center border-b pb-3 mb-4">
+        <h3 class="font-bold text-base text-slate-800">✏️ Edit Data Presensi (Admin)</h3>
+        <button onclick="closeEditModal()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      
+      <form id="editForm" class="space-y-3 text-xs">
+        <input type="hidden" id="editRowNumber">
+        <div>
+          <label class="font-semibold block mb-1">Kategori</label>
+          <select id="editKategori" class="w-full border rounded-lg px-3 py-2">
+            <option value="Tutor">Tutor</option>
+            <option value="Siswa">Siswa</option>
+            <option value="Pegawai">Pegawai</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-semibold block mb-1">Nama</label>
+          <input type="text" id="editNama" required class="w-full border rounded-lg px-3 py-2">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-semibold block mb-1">Kode Kelas</label>
+            <input type="text" id="editKodeKelas" class="w-full border rounded-lg px-3 py-2 uppercase">
+          </div>
+          <div>
+            <label class="font-semibold block mb-1">Mapel</label>
+            <input type="text" id="editMapel" class="w-full border rounded-lg px-3 py-2">
+          </div>
+        </div>
+        <div>
+          <label class="font-semibold block mb-1">Tutor Pengajar</label>
+          <input type="text" id="editTutorPengajar" class="w-full border rounded-lg px-3 py-2">
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="font-semibold block mb-1">Tanggal</label>
+            <input type="date" id="editTanggal" required class="w-full border rounded-lg px-2 py-2">
+          </div>
+          <div>
+            <label class="font-semibold block mb-1">Jam Mulai</label>
+            <input type="time" id="editJam" required class="w-full border rounded-lg px-2 py-2">
+          </div>
+          <div>
+            <label class="font-semibold block mb-1">Durasi</label>
+            <input type="text" id="editDurasi" class="w-full border rounded-lg px-2 py-2">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-semibold block mb-1">Status</label>
+            <select id="editStatus" class="w-full border rounded-lg px-3 py-2">
+              <option value="Hadir">Hadir</option>
+              <option value="Izin">Izin</option>
+              <option value="Sakit">Sakit</option>
+              <option value="Terlambat">Terlambat</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-semibold block mb-1">Keterangan</label>
+            <input type="text" id="editKeterangan" class="w-full border rounded-lg px-3 py-2">
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t">
+          <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-lg bg-slate-200 font-semibold">Batal</button>
+          <button type="submit" id="btnSaveEdit" class="px-4 py-2 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <script>
     // TEMPEL URL WEB APP APPS SCRIPT ANDA DI SINI SEKALI SAJA
-    // Saat file ini dipindah ke GitHub baru, kode tidak perlu diubah lagi
     const DEFAULT_SCRIPT_URL = "PASTE_URL_APPS_SCRIPT_ANDA_DI_SINI";
 
     let allRecords = [];
+    let adminPinSession = sessionStorage.getItem("pandawa_admin_pin") || "";
 
     function getScriptUrl() {
       return localStorage.getItem("pandawa_absensi_url") || DEFAULT_SCRIPT_URL;
@@ -228,16 +311,72 @@
       }
     }
 
-    // Set tanggal & jam otomatis saat halaman dibuka
+    // Autentikasi Admin
+    async function handleAdminAuth() {
+      if (adminPinSession) {
+        // Logout Admin
+        adminPinSession = "";
+        sessionStorage.removeItem("pandawa_admin_pin");
+        updateAdminUI();
+        filterTable();
+        return;
+      }
+
+      const pin = prompt("Masukkan PIN Admin Pandawa Smart Kids:");
+      if (!pin) return;
+
+      const url = getScriptUrl();
+      if (!url || url.includes("PASTE_URL")) {
+        alert("Atur URL Database terlebih dahulu.");
+        return;
+      }
+
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          body: JSON.stringify({ action: "verify_admin", pin: pin })
+        });
+        const json = await res.json();
+        if (json.status === "success") {
+          adminPinSession = pin;
+          sessionStorage.setItem("pandawa_admin_pin", pin);
+          updateAdminUI();
+          filterTable();
+        } else {
+          alert(json.message || "PIN Admin Salah!");
+        }
+      } catch (err) {
+        alert("Gagal memverifikasi PIN: " + err.message);
+      }
+    }
+
+    function updateAdminUI() {
+      const btn = document.getElementById("btnAdminToggle");
+      const banner = document.getElementById("adminBanner");
+      const thAdmin = document.getElementById("thAdminAction");
+
+      if (adminPinSession) {
+        btn.innerHTML = "🔓 Keluar Admin";
+        btn.classList.replace("bg-slate-800", "bg-emerald-700");
+        banner.classList.remove("hidden");
+        thAdmin.classList.remove("hidden");
+      } else {
+        btn.innerHTML = "🔐 Login Admin";
+        btn.classList.replace("bg-emerald-700", "bg-slate-800");
+        banner.classList.add("hidden");
+        thAdmin.classList.add("hidden");
+      }
+    }
+
     window.onload = () => {
       const now = new Date();
       document.getElementById("tanggal").value = now.toISOString().split("T")[0];
       document.getElementById("jam_mulai").value = now.toTimeString().slice(0, 5);
       adjustFormFields();
+      updateAdminUI();
       loadData();
     };
 
-    // Menyesuaikan kolom berdasarkan Tutor, Siswa, atau Pegawai
     function adjustFormFields() {
       const kategori = document.getElementById("kategori").value;
       const labelNama = document.getElementById("labelNama");
@@ -267,12 +406,12 @@
       }
     }
 
-    // Kirim Data ke Google Sheets
+    // Input Data Baru (Semua Pengguna)
     document.getElementById("absensiForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const url = getScriptUrl();
       if (!url || url.includes("PASTE_URL")) {
-        alert("Silakan masukkan URL Google Apps Script terlebih dahulu di menu Koneksi Database.");
+        alert("Silakan masukkan URL Google Apps Script di menu Koneksi Database.");
         toggleConfig();
         return;
       }
@@ -283,13 +422,12 @@
 
       const kategori = document.getElementById("kategori").value;
       const nama = document.getElementById("nama").value.trim();
-      
-      // Jika kategori Tutor, kolom Tutor_Pengajar otomatis diisi nama tutor itu sendiri
       const tutorPengajar = kategori === "Tutor" 
         ? nama 
         : (kategori === "Siswa" ? document.getElementById("tutor_pengajar").value.trim() : "-");
 
       const payload = {
+        action: "create",
         kategori: kategori,
         nama: nama,
         kode_kelas: kategori === "Pegawai" ? "STAFF" : document.getElementById("kode_kelas").value.trim().toUpperCase(),
@@ -303,17 +441,19 @@
       };
 
       try {
-        await fetch(url, {
+        const res = await fetch(url, {
           method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
-
-        alert("Presensi berhasil dicatat!");
-        document.getElementById("nama").value = "";
-        document.getElementById("keterangan").value = "";
-        setTimeout(loadData, 1000);
+        const json = await res.json();
+        if (json.status === "success") {
+          alert("Presensi berhasil dicatat!");
+          document.getElementById("nama").value = "";
+          document.getElementById("keterangan").value = "";
+          loadData();
+        } else {
+          alert("Gagal: " + json.message);
+        }
       } catch (err) {
         alert("Gagal mengirim data: " + err.message);
       } finally {
@@ -322,12 +462,11 @@
       }
     });
 
-    // Ambil Data dari Google Sheets
     async function loadData() {
       const url = getScriptUrl();
       const info = document.getElementById("statusInfo");
       if (!url || url.includes("PASTE_URL")) {
-        info.innerText = "URL Apps Script belum diatur. Klik 'Koneksi Database' di pojok kanan atas.";
+        info.innerText = "URL Apps Script belum diatur. Klik 'Koneksi Database'.";
         return;
       }
 
@@ -344,7 +483,6 @@
       }
     }
 
-    // Filter & Pencarian Real-time
     function filterTable() {
       const keyword = document.getElementById("searchInput").value.toLowerCase();
       const catFilter = document.getElementById("filterKategori").value;
@@ -361,11 +499,18 @@
       info.innerText = `Menampilkan ${filtered.length} dari ${allRecords.length} data presensi.`;
       tbody.innerHTML = "";
 
-      filtered.forEach(row => {
+      filtered.forEach((row) => {
         const tgl = row.Tanggal ? String(row.Tanggal).slice(0, 10) : "-";
         const badgeColor = row.Kategori === "Tutor" 
           ? "bg-amber-100 text-amber-800" 
           : (row.Kategori === "Siswa" ? "bg-blue-100 text-blue-800" : "bg-purple-100 text-purple-800");
+
+        const adminCell = adminPinSession ? `
+          <td class="p-2.5 text-center whitespace-nowrap">
+            <button onclick='openEditModal(${JSON.stringify(row)})' class="bg-blue-100 hover:bg-blue-200 text-blue-700 px-2 py-1 rounded font-semibold mr-1">Edit</button>
+            <button onclick="deleteRow(${row._rowNumber}, '${row.Nama}')" class="bg-rose-100 hover:bg-rose-200 text-rose-700 px-2 py-1 rounded font-semibold">Hapus</button>
+          </td>
+        ` : "";
 
         const tr = document.createElement("tr");
         tr.className = "hover:bg-slate-50";
@@ -388,9 +533,100 @@
             <span class="font-semibold ${row.Status === 'Hadir' ? 'text-emerald-600' : 'text-rose-600'}">${row.Status}</span>
             ${row.Keterangan ? `<div class="text-[11px] text-slate-400">${row.Keterangan}</div>` : ""}
           </td>
+          ${adminCell}
         `;
         tbody.appendChild(tr);
       });
+    }
+
+    // Fungsi Edit Admin
+    function openEditModal(row) {
+      if (!adminPinSession) return;
+      document.getElementById("editRowNumber").value = row._rowNumber;
+      document.getElementById("editKategori").value = row.Kategori;
+      document.getElementById("editNama").value = row.Nama;
+      document.getElementById("editKodeKelas").value = row.Kode_Kelas;
+      document.getElementById("editMapel").value = row.Mapel;
+      document.getElementById("editTutorPengajar").value = row.Tutor_Pengajar;
+      document.getElementById("editTanggal").value = row.Tanggal ? String(row.Tanggal).slice(0, 10) : "";
+      document.getElementById("editJam").value = row.Jam_Mulai || "";
+      document.getElementById("editDurasi").value = row.Durasi_Menit || "";
+      document.getElementById("editStatus").value = row.Status || "Hadir";
+      document.getElementById("editKeterangan").value = row.Keterangan || "";
+      document.getElementById("editModal").classList.remove("hidden");
+    }
+
+    function closeEditModal() {
+      document.getElementById("editModal").classList.add("hidden");
+    }
+
+    document.getElementById("editForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btnSaveEdit");
+      btn.disabled = true;
+      btn.innerText = "Menyimpan...";
+
+      const payload = {
+        action: "update",
+        pin: adminPinSession,
+        rowNumber: document.getElementById("editRowNumber").value,
+        kategori: document.getElementById("editKategori").value,
+        nama: document.getElementById("editNama").value.trim(),
+        kode_kelas: document.getElementById("editKodeKelas").value.trim().toUpperCase(),
+        mapel: document.getElementById("editMapel").value.trim(),
+        tutor_pengajar: document.getElementById("editTutorPengajar").value.trim(),
+        tanggal: document.getElementById("editTanggal").value,
+        jam_mulai: document.getElementById("editJam").value,
+        durasi: document.getElementById("editDurasi").value,
+        status: document.getElementById("editStatus").value,
+        keterangan: document.getElementById("editKeterangan").value.trim()
+      };
+
+      try {
+        const res = await fetch(getScriptUrl(), {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (json.status === "success") {
+          alert(json.message);
+          closeEditModal();
+          loadData();
+        } else {
+          alert(json.message);
+        }
+      } catch (err) {
+        alert("Error: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Simpan Perubahan";
+      }
+    });
+
+    // Fungsi Hapus Admin
+    async function deleteRow(rowNumber, nama) {
+      if (!adminPinSession) return;
+      if (!confirm(`Yakin ingin menghapus data presensi atas nama "${nama}"?`)) return;
+
+      try {
+        const res = await fetch(getScriptUrl(), {
+          method: "POST",
+          body: JSON.stringify({
+            action: "delete",
+            pin: adminPinSession,
+            rowNumber: rowNumber
+          })
+        });
+        const json = await res.json();
+        if (json.status === "success") {
+          alert(json.message);
+          loadData();
+        } else {
+          alert(json.message);
+        }
+      } catch (err) {
+        alert("Error: " + err.message);
+      }
     }
   </script>
 </body>
